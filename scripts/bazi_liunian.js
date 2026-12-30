@@ -20,12 +20,13 @@ const _KE = {木:'土',土:'水',水:'火',火:'金',金:'木'};
 function yunQuality(gz) {
   if (!gz || gz.length < 2) return null;
   const gw = _GAN_WX[gz[0]], zw = _ZHI_WX[gz[1]];
-  if (gw === zw) return { level: '同气', quality: '干支同气(如甲寅丙午)——效力最全，喜行首选', power: 1.0 };
-  if (_SHENG[gw] === zw) return { level: '干生支', quality: '天干生地支而荫厚——力落实地，次选', power: 0.85 };
-  if (_SHENG[zw] === gw) return { level: '支生干', quality: '地支生天干而气泄——力浮于上', power: 0.7 };
-  if (_KE[gw] === zw) return { level: '盖头', quality: '天干克地支(盖头)——运力被削，吉凶打折', power: 0.5 };
-  if (_KE[zw] === gw) return { level: '截脚', quality: '地支克天干(截脚)——运力被削，吉凶打折', power: 0.5 };
-  return { level: '未知', quality: '', power: 1 };
+  // rank 为工程序标(1最优→4最差)仅示顺序; 原文只作定性(荫厚/气泄/减力),无数值——断命以 level 定性为准
+  if (gw === zw) return { level: '同气', quality: '干支同气(如甲寅丙午)——效力最全，喜行首选', rank: 1 };
+  if (_SHENG[gw] === zw) return { level: '干生支', quality: '天干生地支而荫厚——力落实地，次选', rank: 2 };
+  if (_SHENG[zw] === gw) return { level: '支生干', quality: '地支生天干而气泄——力浮于上', rank: 3 };
+  if (_KE[gw] === zw) return { level: '盖头', quality: '天干克地支(盖头,方向为通行子平定义,任氏原文仅言其名)——运力被削', rank: 4 };
+  if (_KE[zw] === gw) return { level: '截脚', quality: '地支克天干(截脚,通行定义)——运力被削', rank: 4 };
+  return { level: '未知', quality: '', rank: 0 };
 }
 
 const argv = process.argv.slice(2);
@@ -43,7 +44,7 @@ if (argv.length >= 6) {
 const r = analyze(Y, Mo, D, H, MIN, gender, startYear, endYear);
 r.engine = 'tyme4ts+liunian';
 r.input = { solar: `${Y}-${Mo}-${D} ${H}:${MIN}`, gender, range: [startYear, endYear] };
-r._model_note = '旺衰用简化三得模型；从格/调候/特殊格局须人工复核。verdict: 喜用年倾向吉、忌神年倾向凶(概率性)。yunQuality: 大运干支组合效力(滴天髓岁运章,同气>干生支>支生干>盖头/截脚)。';
+r._model_note = '旺衰用简化三得模型；从格/调候/特殊格局须人工复核。verdict: 喜用年倾向吉、忌神年倾向凶(概率性)。yunQuality: 大运干支组合效力(滴天髓岁运章:同气>干生支荫厚>支生干气泄>盖头/截脚减力;rank为工程序标非原文数值,断命以level定性为准)。';
 // 注入运效力：对每条流年的大运干支评估(同一大运重复计算幂等)
 const _arr = Array.isArray(r) ? r : (r.liunian || r.years || null);
 if (Array.isArray(_arr)) _arr.forEach(y => { if (y && y.dayun) y.yunQuality = yunQuality(y.dayun); });
