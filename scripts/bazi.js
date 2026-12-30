@@ -108,8 +108,15 @@ const daYun = Array.from({ length: 8 }, (_, n) => {
   return { ganzhi: d.getName(), startAge: d.getStartAge(), endAge: d.getEndAge() };
 });
 
+// ===== 分日司令(月令用事之神) [古诀]·滴天髓·月令章 =====
+// 月支藏干按节气内天数分段值班(如寅月立春后7日戊/7日丙/16日甲)，出生日轮值者即司令之神。
+// 用途：定格真伪(藏干透干且当日司令=聚得真最高级)/旺衰微调/宅向两层。数据 data/renyuan_sishi.json
+let shiLing = null;
+try { shiLing = require('./renyuan_sishi').shiLingOfSolar(st); } catch (e) { /* 模块缺失不影响排盘 */ }
+
 const result = {
   engine: 'tyme4ts+relations+shensha',
+  shiLing,                                       // 分日司令 {ling:当令之神, daysAfter:距节天数, boundary:交界日}
   input: { solar: `${Y}-${String(Mo).padStart(2,'0')}-${String(D).padStart(2,'0')} ${H}:${String(MIN).padStart(2,'0')}`, gender },
   info: {
     fourPillars: cyc.map(c => c.getName()),
